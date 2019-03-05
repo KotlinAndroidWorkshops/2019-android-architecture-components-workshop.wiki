@@ -124,6 +124,52 @@ detailViewModel.states.observe(this, Observer { state ->
 
 <br>
 
+### TODO 🎯 - Declare DetailViewModel with Koin
+
+Update the `DetailViewModel` with the constructor:
+
+```kotlin
+class DetailViewModel(
+        private val dailyForecastRepository: DailyForecastRepository,
+        private val schedulerProvider: SchedulerProvider
+)
+```
+
+On `DetailActivity`, replace all your `DetailViewModel` instance creation with:
+
+```kotlin
+private val detailViewModel: DetailViewModel by viewModel()
+```
+
+Now directly listen to states:
+
+```kotlin
+class DetailActivity : AppCompatActivity() {
+
+    // Get all needed data
+    private val detailId by argument<String>(INTENT_WEATHER_ID)
+    private val detailViewModel: DetailViewModel by viewModel()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_detail)
+
+        detailViewModel.states.observe(this, Observer { state ->
+            when (state) {
+                is Failed -> showError(state.error)
+                is DetailViewModel.DetailLoaded -> showDetail(state.weather)
+            }
+        })
+        detailViewModel.getDetail(detailId)
+    }
+```
+
+Update the Koin configuration to declare the ViewModel (replace the presenter declaration):
+
+```kotlin
+viewModel { DetailViewModel(get(), get()) }
+```
+
 ### Test & Run it 👍
 
 Check that the app is OK on your device (you can select a weather detail). 
